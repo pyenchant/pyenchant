@@ -100,7 +100,7 @@ class wxSpellCheckerDialog(wx.Dialog):
     ]
 
     # Remember dialog size across invocations by storing it on the class
-    sz = (300, 70)
+    sz = None
 
     def __init__(
         self,
@@ -108,9 +108,10 @@ class wxSpellCheckerDialog(wx.Dialog):
         parent: Optional[Any] = None,
         id: int = -1,
         title: str = "Checking Spelling...",
-        size=wxSpellCheckerDialog.sz,
+        size=None,
         style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER,
     ) -> None:
+        super().__init__(parent, id, title, style=style)
         self._numContext = 40
         self._checker = checker
         self._buttonsEnabled = True
@@ -120,8 +121,13 @@ class wxSpellCheckerDialog(wx.Dialog):
         self.replace_text = wx.TextCtrl(self, -1, "", style=wx.TE_PROCESS_ENTER)
         self.replace_list = wx.ListBox(self, -1, style=wx.LB_SINGLE)
         self.InitLayout()
-        wx.EVT_LISTBOX(self, self.replace_list.GetId(), self.OnReplSelect)
-        wx.EVT_LISTBOX_DCLICK(self, self.replace_list.GetId(), self.OnReplace)
+        if size is None:
+            size = wxSpellCheckerDialog.sz
+        if size is not None:
+            self.SetSize(size)
+        self.replace_list.Bind(wx.EVT_LISTBOX, self.OnReplSelect)
+        self.replace_list.Bind(wx.EVT_LISTBOX_DCLICK, self.OnReplace)
+        self.Advance()
 
     def InitLayout(self) -> None:
         """Lay out controls and add buttons."""
@@ -181,7 +187,7 @@ class wxSpellCheckerDialog(wx.Dialog):
             self.error_text.SetValue("")
             self.replace_list.Clear()
             self.replace_text.SetValue("")
-            if self.IsModal():  # test needed for SetSpellChecker call
+            if self.IsModal():
                 # auto-exit when checking complete
                 self.EndModal(wx.ID_OK)
             return False
@@ -223,7 +229,7 @@ class wxSpellCheckerDialog(wx.Dialog):
 
     def OnDone(self, evt: Any) -> None:
         """Callback for the "close" button."""
-        wxSpellCheckerDialog.sz = self.error_text.GetSizeTuple()
+        wxSpellCheckerDialog.sz = self.GetSize()
         if self.IsModal():
             self.EndModal(wx.ID_OK)
         else:

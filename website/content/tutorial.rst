@@ -132,11 +132,10 @@ It will pop up a simple spellchecking dialog like the one shown here. Each spell
   >>> from enchant.checker import SpellChecker
   >>> from enchant.checker.wxSpellCheckerDialog import wxSpellCheckerDialog
   >>>
-  >>> app = wx.PySimpleApp()
+  >>> app = wx.App(False)
   >>> text = "This is sme text with a fw speling errors in it. Here are a fw more to tst it ut."
-  >>> dlg = wxSpellCheckerDialog(None,-1,"")
   >>> chkr = SpellChecker("en_US",text)
-  >>> dlg.SetSpellChecker(chkr)
+  >>> dlg = wxSpellCheckerDialog(chkr)
   >>> dlg.Show()
   >>> app.MainLoop()
 
